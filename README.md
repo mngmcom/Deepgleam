@@ -40,9 +40,9 @@ The game has 8 levels in 4 cave worlds. Each world has its own color palette and
 The level names are in German, as they appear in the game.
 
 <p>
-  <img src="docs/level2.png" width="32%" alt="Level 3: Kristallgrotte with two glowing crystal beetles">
-  <img src="docs/level3.png" width="32%" alt="Level 5: Pilzgrotte with a spore mushroom firing a spore">
-  <img src="docs/level4.png" width="32%" alt="Level 7: Lavahöhle with an ember leaping out of the lava">
+  <img src="docs/level3-kristallgrotte.png" width="32%" alt="Level 3: Kristallgrotte with two glowing crystal beetles">
+  <img src="docs/level5-pilzgrotte.png" width="32%" alt="Level 5: Pilzgrotte with a spore mushroom firing a spore">
+  <img src="docs/level7-lavahoehle.png" width="32%" alt="Level 7: Lavahöhle with an ember leaping out of the lava">
 </p>
 
 ## How to play
@@ -70,7 +70,8 @@ The level names are in German, as they appear in the game.
 | `game.js` | Game logic, graphics, lighting and sound |
 | `README.md`, `README.de.md` | This guide in English and German |
 | `CHANGELOG.md` | Changes per version (in German) |
-| `.github/workflows/release.yml` | On every push to `main`, builds a release with a ZIP download; on pull requests, only a test ZIP |
+| `tools/reach.js` | Checks that everything in every level can be reached (see below) |
+| `.github/workflows/release.yml` | Checks the levels and builds a release with a ZIP download whenever `index.html`, `game.js` or `level.js` change on `main`. Pull requests only get a test ZIP. Changes to the README, changelog or images don't create a release. |
 
 Tech: plain JavaScript with HTML5 Canvas, internal resolution 320×180 pixels with 16×16 tiles. All graphics and sound effects are generated in code (pixel sprites from strings, sounds via the Web Audio API).
 
@@ -97,6 +98,18 @@ The levels live in `level.js` in the `LEVELS` list. Each level has a name, a col
 To lead deeper into the cave, write a section as `down(2, [ ... ])` instead of `[ ... ]`. That section and all following ones then sit 2 tiles lower. The game fills the space above with rock and the space below with the section's last row, so chasms stay open. So that the player can walk down, the left edge of the lower section should be free in rows 6 and 7.
 
 A new level is simply another entry in `LEVELS`. The order of the list is the order of play. The last level should end with the treasure chest `T`, all others with an exit `E`. The player character jumps about 3 tiles high and 3 to 4 tiles far. For that it needs about 4 tiles of headroom above the take-off point. If the ceiling hangs lower, the jump is cut short and the distance drops noticeably.
+
+### Checking reachability
+
+Run the checker after every change to the levels. It only needs [Node.js](https://nodejs.org/), no other packages:
+
+```
+node tools/reach.js        # check all levels (about 20 seconds)
+node tools/reach.js 3 4    # only levels 3 and 4
+node tools/reach.js 3 -v   # also print a map with unreachable spots marked !
+```
+
+From every reachable spot, the script plays through many jumps using the real physics from `game.js`: with and without a running start, with the jump key held for different lengths, changing direction in mid-air, and jumping at the last moment before an edge. It reports every gold nugget, gem, item, checkpoint and goal that can't be reached this way, with its section and column. Monsters are ignored, spikes and lava count as deadly. The release workflow runs the same check and stops if anything is unreachable.
 
 ### Testing in the browser console
 

@@ -1,6 +1,13 @@
 # Änderungen
 
-Die Versionsnummer `v1.0.N` entsteht automatisch aus der Anzahl der Commits auf `main`. Jede Version gibt es als ZIP unter [Releases](https://github.com/mngmcom/Deepgleam/releases).
+Die Versionsnummer `v1.0.N` entsteht automatisch aus der Anzahl der Commits auf `main`. Eine Release mit ZIP unter [Releases](https://github.com/mngmcom/Deepgleam/releases) gibt es ab v1.0.14 nur noch, wenn sich das Spiel selbst ändert. Deshalb können Nummern übersprungen werden.
+
+## v1.0.14
+
+- Mehr Gold und Edelsteine in den Leveln 3 bis 8. Die Menge steigt von Level zu Level, von 21 Gold und 4 Edelsteinen in der Kristallgrotte bis 29 Gold und 5 Edelsteinen im Feuerschlund.
+- Neues Prüfskript `tools/reach.js`: prüft mit der echten Spielphysik, ob in jedem Level alles erreichbar ist. Es läuft auch vor jeder Release.
+- Releases entstehen nur noch bei Änderungen an `index.html`, `game.js` oder `level.js`, nicht mehr bei Änderungen an Readme, Changelog oder Bildern.
+- Die Bilder in `docs/` heißen jetzt nach Level, zum Beispiel `level3-kristallgrotte.png`.
 
 ## v1.0.13
 

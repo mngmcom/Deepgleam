@@ -1,13 +1,17 @@
 # Baut eine ZIP-Datei zum lokalen Spielen.
 # - Push auf main: neue GitHub-Release mit der ZIP als Anhang
 # - Pull Request auf main: ZIP wird nur als Test gebaut (Download am Workflow-Lauf)
+# Läuft nur, wenn sich das Spiel selbst ändert (Seite, Spiellogik, Level).
+# Änderungen an Readme, Changelog, Bildern oder Werkzeugen erzeugen keine Release.
 name: Release
 
 on:
   push:
     branches: [main]
+    paths: [index.html, game.js, level.js]
   pull_request:
     branches: [main]
+    paths: [index.html, game.js, level.js]
 
 permissions:
   contents: write
@@ -24,6 +28,9 @@ jobs:
       - name: Version bestimmen
         id: version
         run: echo "tag=v1.0.$(git rev-list --count HEAD)" >> "$GITHUB_OUTPUT"
+
+      - name: Level prüfen (alles erreichbar?)
+        run: node tools/reach.js
 
       - name: ZIP bauen
         run: |

@@ -38,9 +38,9 @@ Das Spiel hat 8 Level in 4 Höhlenwelten. Jede Welt hat eine eigene Farbwelt und
 | 7 Lavahöhle<br>8 Feuerschlund | Lava | **Glutling**: springt aus der Lava hoch und ist nicht besiegbar. Blubbernde Lava kündigt ihn an. | Doppelgold<br>Schild | tödliche Lava, Bröckelplatten, die kurz nach dem Betreten zerfallen, Basaltsäulen |
 
 <p>
-  <img src="docs/level2.png" width="32%" alt="Level 3: Kristallgrotte mit zwei leuchtenden Kristallkäfern">
-  <img src="docs/level3.png" width="32%" alt="Level 5: Pilzgrotte mit einem Sporenpilz, der eine Spore abschießt">
-  <img src="docs/level4.png" width="32%" alt="Level 7: Lavahöhle mit einem Glutling, der aus der Lava springt">
+  <img src="docs/level3-kristallgrotte.png" width="32%" alt="Level 3: Kristallgrotte mit zwei leuchtenden Kristallkäfern">
+  <img src="docs/level5-pilzgrotte.png" width="32%" alt="Level 5: Pilzgrotte mit einem Sporenpilz, der eine Spore abschießt">
+  <img src="docs/level7-lavahoehle.png" width="32%" alt="Level 7: Lavahöhle mit einem Glutling, der aus der Lava springt">
 </p>
 
 ## Spielprinzip
@@ -68,7 +68,8 @@ Das Spiel hat 8 Level in 4 Höhlenwelten. Jede Welt hat eine eigene Farbwelt und
 | `game.js` | Spiellogik, Grafik, Licht und Sound |
 | `README.md`, `README.de.md` | diese Anleitung auf Englisch und Deutsch |
 | `CHANGELOG.md` | Änderungen je Version |
-| `.github/workflows/release.yml` | baut bei jedem Push auf `main` eine Release mit ZIP-Download, bei Pull Requests nur eine Test-ZIP |
+| `tools/reach.js` | prüft, ob in jedem Level alles erreichbar ist (siehe unten) |
+| `.github/workflows/release.yml` | prüft die Level und baut eine Release mit ZIP-Download, sobald sich `index.html`, `game.js` oder `level.js` auf `main` ändern. Bei Pull Requests entsteht nur eine Test-ZIP. Änderungen an Readme, Changelog oder Bildern erzeugen keine Release. |
 
 Technik: reines JavaScript mit HTML5 Canvas, interne Auflösung 320×180 Pixel bei 16×16-Kacheln. Alle Grafiken und Soundeffekte werden im Code erzeugt (Pixel-Sprites aus Zeichenketten, Töne über die Web Audio API).
 
@@ -95,6 +96,18 @@ Die Level stehen in `level.js` in der Liste `LEVELS`. Jedes Level hat einen Name
 Um tiefer in die Höhle zu führen, setzt man einen Abschnitt mit `down(2, [ ... ])` statt `[ ... ]` ein. Dieser Abschnitt und alle folgenden liegen dann 2 Kacheln tiefer. Darüber füllt das Spiel mit Fels auf, darunter mit der letzten Zeile des Abschnitts, sodass Abgründe offen bleiben. Damit man hinunterlaufen kann, sollte der linke Rand des tieferen Abschnitts in den Zeilen 6 und 7 frei sein.
 
 Ein neues Level ist einfach ein weiterer Eintrag in `LEVELS`. Die Reihenfolge in der Liste ist die Spielreihenfolge. Das letzte Level sollte mit der Schatztruhe `T` enden, alle anderen mit einem Ausgang `E`. Die Spielfigur springt etwa 3 Kacheln hoch und 3 bis 4 Kacheln weit. Dafür braucht sie über dem Absprung etwa 4 Kacheln Platz nach oben. Hängt die Decke tiefer, bricht der Sprung früher ab und die Weite sinkt deutlich.
+
+### Erreichbarkeit prüfen
+
+Nach jeder Änderung an den Leveln sollte man das Prüfskript laufen lassen. Es braucht nur [Node.js](https://nodejs.org/), keine weiteren Pakete:
+
+```
+node tools/reach.js        # alle Level prüfen (etwa 20 Sekunden)
+node tools/reach.js 3 4    # nur Level 3 und 4
+node tools/reach.js 3 -v   # zusätzlich eine Karte, unerreichbare Stellen sind mit ! markiert
+```
+
+Das Skript spielt von jeder erreichbaren Stelle aus viele Sprünge mit der echten Physik aus `game.js` durch: mit und ohne Anlauf, unterschiedlich lang gehaltener Sprungtaste, Richtungswechseln in der Luft und Absprung im letzten Moment vor einer Kante. Es meldet jedes Goldnugget, jeden Edelstein, jedes Item, jeden Checkpoint und jedes Ziel, das man so nicht erreicht, mit Abschnitt und Spalte. Monster werden dabei ignoriert, Stacheln und Lava gelten als tödlich. Der Release-Workflow führt die Prüfung ebenfalls aus und bricht ab, wenn etwas nicht erreichbar ist.
 
 ### Testen in der Browser-Konsole
 
