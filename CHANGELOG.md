@@ -2,6 +2,10 @@
 
 Die Versionsnummer `v1.0.N` entsteht automatisch aus der Anzahl der Commits auf `main`. Eine Release mit ZIP unter [Releases](https://github.com/mngmcom/Deepgleam/releases) gibt es ab v1.0.14 nur noch, wenn sich das Spiel selbst ändert. Deshalb können Nummern übersprungen werden.
 
+## v1.0.15
+
+- Kristallgrotte: Der Sprung über das Stachelfeld im Abschnitt „Glitzerfeld“ ist entschärft. Die Planke beginnt jetzt zwei Kacheln früher, sodass man sie auch ohne Anlauf aus dem Stand erreicht.
+
 ## v1.0.14
 
 - Mehr Gold und Edelsteine in den Leveln 3 bis 8. Die Menge steigt von Level zu Level, von 21 Gold und 4 Edelsteinen in der Kristallgrotte bis 29 Gold und 5 Edelsteinen im Feuerschlund.
