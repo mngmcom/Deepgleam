@@ -6,6 +6,7 @@
   const GRAV = 950, JUMP_V = 330, RUN = 95, MAX_FALL = 420;
   const MAX_HP = 6, START_LIVES = 3;
   const SHIELD_TIME = 8, DOUBLE_TIME = 12; // Dauer der Spezial-Items in Sekunden
+  const MONSTER_PENALTY = 100; // Punktabzug, wenn ein Monster den Spieler verletzt
   const HS_KEY = 'deepgleam.highscore';
   const HS_KEY_OLD = 'caverun.highscore';
 
@@ -177,6 +178,8 @@
   const sfx = {
     jump() { Sound.tone(260, 0.14, { slide: 340, vol: 0.07 }); },
     coin() { Sound.tone(988, 0.07, { vol: 0.06 }); Sound.tone(1319, 0.12, { vol: 0.06, delay: 0.06 }); },
+    // Münzen fallen klimpernd zu Boden: absteigende, leiser werdende Klänge
+    loseCoins() { [1319, 1047, 880, 698, 587].forEach((f, i) => Sound.tone(f, 0.09, { delay: i * 0.07, vol: 0.07 - i * 0.01, slide: -f * 0.25 })); },
     gem() { [784, 988, 1175, 1568].forEach((f, i) => Sound.tone(f, 0.12, { vol: 0.07, delay: i * 0.05, type: 'triangle' })); },
     stomp() { Sound.tone(220, 0.12, { slide: -150, vol: 0.1 }); Sound.noise(0.08, { vol: 0.1 }); },
     clink() { Sound.tone(1800, 0.08, { type: 'triangle', vol: 0.08 }); Sound.tone(2400, 0.1, { type: 'triangle', vol: 0.05, delay: 0.04 }); },
@@ -491,6 +494,7 @@
   // ================= Spielzustand =================
   let state = 'title';
   let score = 0, lives = START_LIVES, highscore = 0, newHigh = false, levelStartScore = 0;
+  let scoreLossT = 0; // Dauer, die der Punktestand nach einem Verlust rot blinkt
   let entities = [], particles = [], floaters = [];
   let P = null, startPos = null, checkpoint = null;
   let time = 0, dieT = 0, winT = 0, winBonus = 0, clearT = 0, clearBonus = 0;
@@ -554,7 +558,7 @@
     buildEntities();
     levelStartScore = score;
     checkpoint = { ...startPos };
-    particles = []; floaters = [];
+    particles = []; floaters = []; scoreLossT = 0;
     spawnPlayer();
     introT = 3;
   }
@@ -623,14 +627,15 @@
       });
     }
   }
-  const floater = (x, y, text, color = '#ffe080') => floaters.push({ x, y, text, color, life: 1 });
+  const floater = (x, y, text, color = '#ffe080', vy = -20) => floaters.push({ x, y, text, color, vy, life: 1 });
 
   function updateEffects(dt) {
     for (const p of particles) { p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.life -= dt; }
     particles = particles.filter((p) => p.life > 0);
-    for (const f of floaters) { f.y -= 20 * dt; f.life -= dt; }
+    for (const f of floaters) { f.y += f.vy * dt; f.life -= dt; }
     floaters = floaters.filter((f) => f.life > 0);
     if (shake > 0) shake -= dt;
+    if (scoreLossT > 0) scoreLossT -= dt;
     if (introT > 0) introT -= dt;
   }
 
@@ -669,7 +674,7 @@
   }
 
   function hurt(amount, srcX) {
-    if (P.inv > 0 || P.shield > 0 || state !== 'play' || window.deepgleam.god) return;
+    if (P.inv > 0 || P.shield > 0 || state !== 'play' || window.deepgleam.god) return false;
     P.hp -= amount;
     P.inv = 1.3;
     P.vy = -200;
@@ -677,6 +682,18 @@
     shake = 0.25;
     burst(P.x + 4, P.y + 6, 8, ['#ff6040', '#ffb080'], { speed: 60 });
     if (P.hp <= 0) { P.hp = 0; die(); } else sfx.hurt();
+    return true;
+  }
+  // Treffer durch ein Monster kostet Punkte, aber nie mehr als vorhanden sind.
+  function hurtByMonster(amount, srcX) {
+    if (!hurt(amount, srcX)) return;
+    const loss = Math.min(MONSTER_PENALTY, score);
+    if (loss <= 0) return;
+    score -= loss;
+    scoreLossT = 0.8;
+    floater(P.x - 6, P.y - 8, '-' + loss, '#ff5040', -14);
+    burst(P.x + 4, P.y + 4, 8, ['#ffd040', '#fff6c0', '#b8860b'], { speed: 70, up: 90, grav: 420, life: 0.9 });
+    sfx.loseCoins();
   }
   function die() {
     if (state !== 'play') return;
@@ -798,10 +815,10 @@
     } else if (fromAbove && mode === 'stomp') {
       defeat(e, points, colors, true);
     } else if (fromAbove && mode === 'spiked') {
-      hurt(1, e.x + e.w / 2);
+      hurtByMonster(1, e.x + e.w / 2);
       P.vy = -280;
     } else {
-      hurt(1, e.x + e.w / 2);
+      hurtByMonster(1, e.x + e.w / 2);
     }
   }
 
@@ -856,7 +873,7 @@
             burst(e.x + 2, e.y + 2, 5, ['#a0ff60', '#60c040'], { speed: 30, grav: 0, life: 0.4 });
           } else if (state === 'play' && overlap(P, e)) {
             e.dead = true;
-            hurt(1, e.x + 2);
+            hurtByMonster(1, e.x + 2);
             burst(e.x + 2, e.y + 2, 6, ['#a0ff60', '#60c040'], { speed: 40, grav: 0, life: 0.4 });
           }
           break;
@@ -1380,7 +1397,7 @@
   function renderHUD() {
     ctx.fillStyle = '#000';
     ctx.fillRect(0, 0, W, 13);
-    drawText('SCORE ' + pad(score), 6, 4);
+    drawText('SCORE ' + pad(score), 6, 4, scoreLossT > 0 && Math.floor(scoreLossT * 10) % 2 === 0 ? '#ff5040' : undefined);
     drawText('LEVEL ' + (levelIdx + 1), 82, 4);
     drawText('LIVES ' + Math.max(0, lives), 140, 4);
     drawText('HP', 216, 4);

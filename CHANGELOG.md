@@ -2,6 +2,12 @@
 
 Die Versionsnummer `v1.0.N` entsteht automatisch aus der Anzahl der Commits auf `main`. Eine Release mit ZIP unter [Releases](https://github.com/mngmcom/Deepgleam/releases) gibt es ab v1.0.14 nur noch, wenn sich das Spiel selbst ändert. Deshalb können Nummern übersprungen werden.
 
+## v1.0.16
+
+- Wer von einem Monster verletzt wird, verliert 100 Punkte. Das gilt für Spinne, Fledermaus, Kristallkäfer, Pilz samt Sporen und den Glutling. Der Punktestand fällt nie unter 0. Hat man weniger als 100 Punkte, wird nur der Rest abgezogen, bei 0 Punkten passiert nichts.
+- Dazu fliegt ein rotes „-100“ über der Figur, Goldmünzen springen heraus und fallen zu Boden, die Punkteanzeige oben links blinkt kurz rot, und ein absteigendes Münzklimpern ist zu hören.
+- Stacheln, Stalaktiten, Lava und Abgründe kosten weiterhin keine Punkte.
+
 ## v1.0.15
 
 - Kristallgrotte: Der Sprung über das Stachelfeld im Abschnitt „Glitzerfeld“ ist entschärft. Die Planke beginnt jetzt zwei Kacheln früher, sodass man sie auch ohne Anlauf aus dem Stand erreicht.

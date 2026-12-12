@@ -48,6 +48,7 @@ Das Spiel hat 8 Level in 4 Höhlenwelten. Jede Welt hat eine eigene Farbwelt und
 - Die Höhle ist dunkel. Nur der Lichtkreis der Laterne und leuchtende Dinge wie Fackeln, Kristalle oder Lava zeigen den Weg.
 - **Gold** bringt 50 Punkte, **Edelsteine** 250, besiegte Monster 100 bis 200.
 - Gegner besiegt man mit einem Sprung auf den Kopf. Seitliche Berührung kostet HP.
+- Wer von einem Monster verletzt wird (auch durch Sporen oder den Glutling), verliert 100 Punkte. Der Punktestand fällt dabei nie unter 0. Stacheln, Stalaktiten und Abgründe kosten keine Punkte.
 - In jedem Level liegt ein **Spezial-Item**. Oben links im Bild steht, wie lange es noch wirkt. Kurz vor dem Ende blinkt die Anzeige.
   - **Schild** (blau): 8 Sekunden unverwundbar. Stacheln, Sporen und Stalaktiten richten keinen Schaden an, Monster werden bei Berührung besiegt. Der Glutling ist harmlos, bleibt aber unbesiegbar. Abgründe und Lava bleiben tödlich.
   - **Doppelgold** (Goldmünze mit 2): 12 Sekunden lang bringt jedes Goldnugget 100 statt 50 Punkte.

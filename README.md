@@ -50,6 +50,7 @@ The level names are in German, as they appear in the game.
 - The cave is dark. Only the lantern's circle of light and glowing things like torches, crystals or lava show the way.
 - **Gold** is worth 50 points, **gems** 250, defeated monsters 100 to 200.
 - Defeat enemies by jumping on their heads. Touching them from the side costs HP.
+- Getting hurt by a monster (including spores and the ember) costs 100 points. Your score never drops below 0. Spikes, stalactites and chasms cost no points.
 - Every level holds one **special item**. The top left of the screen shows how long it lasts, and the display flashes shortly before it runs out.
   - **Shield** (blue): invulnerable for 8 seconds. Spikes, spores and stalactites do no damage, and monsters are defeated on contact. The ember becomes harmless but stays undefeatable. Chasms and lava are still deadly.
   - **Double gold** (gold coin with a 2): for 12 seconds every gold nugget is worth 100 points instead of 50.
